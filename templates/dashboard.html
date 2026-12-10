@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="p-4 mb-4 bg-white rounded-3 shadow-sm border-start border-5 border-danger">
+    <h4 class="fw-bold">Добро пожаловать, {{ user.full_name }}!</h4>
+    <p class="text-muted mb-3">{{ user.position.title }} — {{ user.department.name }}</p>
+    <form action="{% url 'knowledge_list' %}" method="get" class="d-flex gap-2">
+        <input type="text" name="q" class="form-control" placeholder="Быстрый поиск по Базе знаний (например: возврат товара, планограмма)...">
+        <button type="submit" class="btn btn-danger px-4">Найти</button>
+    </form>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title fw-bold text-danger">Личный кабинет</h5>
+                <p class="card-text text-muted small">Расчетные листки, остаток отпуска ({{ user.vacation_days }} дн.) и заказ справок 2-НДФЛ.</p>
+                <span class="badge bg-warning text-dark mb-3">Активных заявок: {{ active_requests }}</span><br>
+                <a href="{% url 'cabinet_index' %}" class="btn btn-outline-danger btn-sm">Перейти в кабинет →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title fw-bold text-danger">База знаний</h5>
+                <p class="card-text text-muted small">Актуальные регламенты магазина, планограммы выкладки и инструкции по кассе.</p>
+                <span class="badge bg-danger mb-3">Новых обязательных: {{ unread_mandatory }}</span><br>
+                <a href="{% url 'knowledge_list' %}" class="btn btn-outline-danger btn-sm">Открыть регламенты →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title fw-bold text-danger">Структура подразделений</h5>
+                <p class="card-text text-muted small">Интерактивная иерархия офиса, дивизионов, магазинов и контакты кураторов.</p>
+                <span class="badge bg-secondary mb-3">4 100+ торговых точек</span><br>
+                <a href="{% url 'structure_tree' %}" class="btn btn-outline-danger btn-sm">Найти коллег →</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

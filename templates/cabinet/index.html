@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white fw-bold">Карточка сотрудника</div>
+            <div class="card-body">
+                <h5 class="fw-bold">{{ user.full_name }}</h5>
+                <p class="mb-1 small"><strong>Табельный №:</strong> {{ user.username }}</p>
+                <p class="mb-1 small"><strong>Должность:</strong> {{ user.position.title }}</p>
+                <p class="mb-1 small"><strong>Подразделение:</strong> {{ user.department.name }}</p>
+                <p class="mb-3 small"><strong>Телефон:</strong> {{ user.phone }}</p>
+                <div class="alert alert-success py-2 mb-0 text-center">
+                    Доступный отпуск: <strong>{{ user.vacation_days }} календ. дн.</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold">Расчетные листки (1С:ЗУП)</div>
+            <ul class="list-group list-group-flush">
+                {% for p in payslips %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-semibold small">{{ p.period_title }}</div>
+                        <small class="text-muted">К выплате: {{ p.net_amount }} ₽</small>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="alert('Скачивание PDF расчетного листка за {{ p.period_title }}')">PDF</button>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white fw-bold">Оформить заявку в отдел кадров (КДП)</div>
+            <div class="card-body">
+                <form method="post" class="row g-3">
+                    {% csrf_token %}
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Тип документа / обращения</label>
+                        {{ form.req_type }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Период или количество дней</label>
+                        {{ form.period_or_days }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Комментарий</label>
+                        {{ form.comment }}
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-danger">Отправить заявку</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold">История моих обращений</div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>№ Заявки</th>
+                            <th>Документ</th>
+                            <th>Период</th>
+                            <th>Дата</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in requests_list %}
+                        <tr>
+                            <td class="fw-bold">{{ r.req_number }}</td>
+                            <td>{{ r.get_req_type_display }}</td>
+                            <td>{{ r.period_or_days }}</td>
+                            <td>{{ r.created_at|date:"d.m.Y H:i" }}</td>
+                            <td>
+                                {% if r.status == 'done' %}
+                                    <span class="badge bg-success">{{ r.get_status_display }}</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">{{ r.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

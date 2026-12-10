@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Управление Базой знаний и контроль ознакомления</h4>
+    <a href="{% url 'knowledge_list' %}" class="btn btn-outline-secondary btn-sm">← К списку регламентов</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold">Публикация нового регламента</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Рубрика Базы знаний</label>
+                        <select name="category" class="form-select" required>
+                            {% for c in categories %}
+                                <option value="{{ c.id }}">{{ c }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Заголовок регламента / инструкции</label>
+                        <input type="text" name="title" class="form-control" placeholder="Например: Правила приемки охлажденной продукции" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Текст инструкции</label>
+                        <textarea name="content" class="form-control" rows="5" placeholder="Пошаговое описание стандарта..." required></textarea>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="is_mandatory" id="mandCheck" checked>
+                        <label class="form-check-label small" for="mandCheck">
+                            Обязательно для изучения персоналом
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-danger w-100">Опубликовать в Базе знаний</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold">Отчет об ознакомлении персонала с обязательными регламентами</div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Сотрудник</th>
+                            <th>Подразделение</th>
+                            <th>Изучено</th>
+                            <th>Прогресс</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in report_rows %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">{{ row.employee.full_name }}</div>
+                                <span class="text-muted">{{ row.employee.position.title }}</span>
+                            </td>
+                            <td>{{ row.employee.department.name }}</td>
+                            <td>{{ row.read_count }} из {{ row.total_mandatory }}</td>
+                            <td>
+                                {% if row.pct == 100 %}
+                                    <span class="badge bg-success">{{ row.pct }}%</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">{{ row.pct }}%</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

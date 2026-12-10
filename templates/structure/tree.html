@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold">Иерархия подразделений ТС «Монетка»</div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    {% for root in tree %}
+                        <li class="mb-2">
+                            <a href="?dept={{ root.obj.id }}" class="fw-bold text-decoration-none text-dark">🏢 {{ root.obj.name }}</a>
+                            <ul class="list-unstyled ms-3 mt-1 border-start ps-2">
+                                {% for div in root.children %}
+                                    <li class="mb-1">
+                                        <a href="?dept={{ div.obj.id }}" class="text-decoration-none text-danger fw-semibold">▸ {{ div.obj.name }}</a>
+                                        <ul class="list-unstyled ms-3 mt-1">
+                                            {% for shop in div.children %}
+                                                <li>
+                                                    <a href="?dept={{ shop.obj.id }}" class="text-decoration-none small {% if selected_dept.id == shop.obj.id %}fw-bold text-primary{% else %}text-muted{% endif %}">
+                                                        🏪 {{ shop.obj.name }}
+                                                    </a>
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0 mb-3 p-3">
+            <form method="get" class="d-flex gap-2">
+                <input type="text" name="q" value="{{ search_q }}" class="form-control" placeholder="Поиск сотрудника по ФИО, должности или номеру магазина...">
+                <button type="submit" class="btn btn-danger">Поиск</button>
+            </form>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold">
+                {% if search_q %}
+                    Результаты поиска: «{{ search_q }}»
+                {% elif selected_dept %}
+                    {{ selected_dept.name }} <small class="text-muted fw-normal">({{ selected_dept.address }})</small>
+                {% else %}
+                    Выберите подразделение
+                {% endif %}
+            </div>
+            <div class="list-group list-group-flush">
+                {% for emp in employees %}
+                <div class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                        <h6 class="mb-1 fw-bold">{{ emp.full_name }}</h6>
+                        <span class="badge bg-light text-dark border">{{ emp.department.code }}</span>
+                    </div>
+                    <p class="mb-1 small text-danger fw-semibold">{{ emp.position.title }}</p>
+                    <small class="text-muted">📞 {{ emp.phone }} | Таб. №: {{ emp.username }}</small>
+                </div>
+                {% empty %}
+                <div class="p-4 text-center text-muted small">Сотрудники не найдены.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

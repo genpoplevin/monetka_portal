@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5 col-lg-4">
+        <div class="card shadow border-0">
+            <div class="card-header text-center py-3 bg-danger text-warning">
+                <h4 class="mb-0 fw-bold">ТС «МОНЕТКА»</h4>
+                <small class="text-white">Корпоративный портал сотрудника</small>
+            </div>
+            <div class="card-body p-4">
+                {% if error %}
+                    <div class="alert alert-danger py-2 small" role="alert">{{ error }}</div>
+                {% endif %}
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Логин (табельный номер)</label>
+                        <input type="text" name="username" class="form-control" placeholder="Например: 00145892" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Пароль</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-danger w-100 py-2 fw-bold">Войти в систему</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

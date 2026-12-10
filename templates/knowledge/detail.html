@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card shadow-sm border-0 p-4">
+    <div class="mb-2">
+        <a href="{% url 'knowledge_list' %}" class="text-decoration-none small text-danger">← Назад в Базу знаний</a>
+    </div>
+    <div>
+        <span class="badge bg-secondary mb-2">{{ article.category }}</span>
+    </div>
+    <h3 class="fw-bold mb-3">{{ article.title }}</h3>
+    <hr>
+    <div class="mb-4 lh-lg">{{ article.content|linebreaks }}</div>
+    <form method="post">
+        {% csrf_token %}
+        {% if is_read %}
+            <button type="button" class="btn btn-success" disabled>✓ Вы подтвердили ознакомление с регламентом</button>
+        {% else %}
+            <button type="submit" class="btn btn-danger">Подтвердить ознакомление</button>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}
